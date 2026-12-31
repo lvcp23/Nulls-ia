@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Nulls AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:20px;
+ background:#0b1120;color:white;
+ font-family:Arial,sans-serif;
+}
+.container{max-width:600px;margin:auto}
+header{text-align:center;padding:20px 0}
+h1{color:#4ade80;font-size:30px}
+.sub{color:#94a3b8}
+.card{
+ background:#172235;border:1px solid #29374d;
+ padding:18px;border-radius:15px;
+ margin:14px 0;
+}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.number{font-size:30px;font-weight:bold;margin-top:8px}
+.green{color:#4ade80}
+.red{color:#fb7185}
+button{
+ border:0;border-radius:10px;padding:14px;
+ font-size:15px;font-weight:bold;
+ cursor:pointer;width:100%;margin-top:8px;
+}
+.win{background:#16a34a;color:white}
+.loss{background:#be123c;color:white}
+.secondary{background:#334155;color:white}
+select{
+ width:100%;padding:12px;border-radius:9px;
+ background:#0f172a;color:white;border:1px solid #475569;
+ margin-top:10px;
+}
+.small{color:#94a3b8;font-size:13px}
+#history{line-height:1.9}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+ <h1>🧠 NULLS AI</h1>
+ <div class="sub">Artificial Intelligence Project</div>
+ <p class="green">● Sistema iniciado</p>
+</header>
+
+<div class="card">
+ <h3>📊 Estadísticas</h3>
+ <div class="stats">
+  <div>
+   <div class="small">Partidas</div>
+   <div class="number" id="games">0</div>
+  </div>
+  <div>
+   <div class="small">Victorias</div>
+   <div class="number green" id="wins">0</div>
+  </div>
+  <div>
+   <div class="small">Derrotas</div>
+   <div class="number red" id="losses">0</div>
+  </div>
+  <div>
+   <div class="small">Porcentaje de victorias</div>
+   <div class="number" id="rate">0%</div>
+  </div>
+ </div>
+</div>
+
+<div class="card">
+ <h3>🧠 Cerebro de la IA</h3>
+ <p id="brain">Esperando los primeros resultados.</p>
+ <p class="small">Estrategia actual:</p>
+ <strong id="strategy" class="green">Equilibrada</strong>
+ <p class="small">Este prototipo utiliza reglas sencillas,
+ no un modelo de aprendizaje automático todavía.</p>
+</div>
+
+<div class="card">
+ <h3>🎮 Registrar una partida</h3>
+ <p class="small">Introduce el resultado de una partida de prueba.</p>
+ <button class="win" onclick="record(true)">🏆 Victoria</button>
+ <button class="loss" onclick="record(false)">❌ Derrota</button>
+</div>
+
+<div class="card">
+ <h3>📚 Historial de aprendizaje</h3>
+ <div id="history" class="small">Todavía no hay partidas.</div>
+</div>
+
+<div class="card">
+ <h3>⚙️ Sistema</h3>
+ <p id="status" class="green">Memoria local activa</p>
+ <button class="secondary" onclick="resetData()">Reiniciar estadísticas</button>
+</div>
+
+<footer class="small" style="text-align:center;padding:20px">
+ NULLS AI · Primera versión · 0.1
+</footer>
+</div>
+
+<script>
+const initial = {
+ games:0,wins:0,losses:0,history:[],
+ strategy:"Equilibrada"
+};
+
+let data;
+try {
+ data=JSON.parse(localStorage.getItem("nullsAI")) || initial;
+} catch(e) {
+ data={...initial};
+}
+
+function save(){
+ localStorage.setItem("nullsAI",JSON.stringify(data));
+}
+
+function learn(){
+ const total=data.games;
+ if(total<3){
+  data.strategy="Equilibrada";
+  return;
+ }
+ const rate=data.wins/total;
+ if(rate<0.4) data.strategy="Defensiva";
+ else if(rate>0.65) data.strategy="Ofensiva";
+ else data.strategy="Equilibrada";
+}
+
+function record(won){
+ data.games++;
+ if(won) data.wins++;
+ else data.losses++;
+
+ data.history.unshift({
+  result:won?"Victoria":"Derrota",
+  date:new Date().toLocaleString("es-ES")
+ });
+
+ data.history=data.history.slice(0,20);
+ learn();
+ save();
+ render();
+}
+
+function render(){
+ document.getElementById("games").textContent=data.games;
+ document.getElementById("wins").textContent=data.wins;
+ document.getElementById("losses").textContent=data.losses;
+
+ const rate=data.games
+  ? Math.round(data.wins/data.games*100):0;
+
+ document.getElementById("rate").textContent=rate+"%";
+ document.getElementById("strategy").textContent=data.strategy;
+
+ let brain="Esperando los primeros resultados.";
+ if(data.games>=3){
+  brain="He analizado "+data.games+
+   " resultados. Mi estrategia actual es "+data.strategy+".";
+ }
+ document.getElementById("brain").textContent=brain;
+
+ document.getElementById("history").innerHTML=
+  data.history.length
+  ? data.history.map((item,i)=>
+    `<div>${i+1}. ${item.result} · ${item.date}</div>`
+   ).join("")
+  : "Todavía no hay partidas.";
+}
+
+function resetData(){
+ if(confirm("¿Seguro que quieres borrar las estadísticas?")){
+  data={...initial,history:[]};
+  save();
+  render();
+ }
+}
+
+render();
+</script>
+</body>
+</html>
